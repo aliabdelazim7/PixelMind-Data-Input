@@ -36,7 +36,6 @@ export default function Home() {
   const [setupCompanyName, setSetupCompanyName] = useState("");
   const [setupSheetLink, setSetupSheetLink] = useState("");
   const [setupSubmitting, setSetupSubmitting] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // Modal visibility states
   const [isProductOpen, setIsProductOpen] = useState(false);
@@ -385,22 +384,13 @@ export default function Home() {
 
             {/* Google Sheets Link */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700 block">رابط Google Sheet الخاص بك *</label>
-                <button
-                  type="button"
-                  onClick={() => setIsHelpOpen(true)}
-                  className="text-[10px] font-bold text-sky-600 hover:underline flex items-center gap-1"
-                >
-                  <span>⚡ كود الربط التلقائي في 30 ثانية</span>
-                </button>
-              </div>
+              <label className="text-xs font-bold text-slate-700 block">رابط Google Sheet الخاص بك *</label>
               <input
                 type="url"
                 required
                 value={setupSheetLink}
                 onChange={e => setSetupSheetLink(e.target.value)}
-                placeholder="https://docs.google.com/spreadsheets/d/... أو رابط Web App"
+                placeholder="https://docs.google.com/spreadsheets/d/..."
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 text-right font-mono"
               />
             </div>
@@ -871,80 +861,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Google Apps Script Integration Help Modal */}
-      <AnimatePresence>
-        {isHelpOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsHelpOpen(false)}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl z-10 border border-slate-100 flex flex-col gap-4 text-right"
-              dir="rtl"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <span>⚡</span>
-                  <span>ربط التغذية المباشرة مع Google Sheets</span>
-                </h3>
-                <button onClick={() => setIsHelpOpen(false)} className="p-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
-              <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
-                <p className="font-semibold text-slate-800">
-                  لكي يظهر كل منتج تحفظه داخل شيت جوجل الخاص بك في نفس اللحظة تلقائياً:
-                </p>
-                <ol className="list-decimal list-inside space-y-1.5 font-medium">
-                  <li>افتح جدول Google Sheet الخاص بك.</li>
-                  <li>من القائمة العلوية: اختر <strong className="text-slate-800">إضافات (Extensions)</strong> ➔ <strong className="text-slate-800">Apps Script</strong>.</li>
-                  <li>امسح أي كود هناك، والصق الكود التالي:</li>
-                </ol>
-
-                <div className="relative bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto text-left" dir="ltr">
-                  <pre>{`function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    data.timestamp,
-    data.clientName,
-    data.name,
-    data.barcode,
-    data.unit,
-    data.price,
-    data.stock,
-    data.cost,
-    data.category
-  ]);
-  return ContentService.createTextOutput("Success");
-}`}</pre>
-                </div>
-
-                <ol start={4} className="list-decimal list-inside space-y-1.5 font-medium">
-                  <li>اضغط <strong className="text-slate-800">نشر (Deploy)</strong> ➔ <strong className="text-slate-800">تطبيق ويب جديد (New deployment)</strong>.</li>
-                  <li>اجعل الصلاحيات (Who has access): <strong className="text-emerald-600 font-bold">أي شخص (Anyone)</strong>.</li>
-                  <li>انسخ رابط الـ Web App الناتج، وضعه في حقل "رابط Google Sheet" في هذا الموقع!</li>
-                </ol>
-              </div>
-
-              <button
-                onClick={() => setIsHelpOpen(false)}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs mt-2 transition-all shadow-md"
-              >
-                فهمت ذلك 👌
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
