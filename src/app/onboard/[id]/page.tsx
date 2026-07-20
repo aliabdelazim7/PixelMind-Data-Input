@@ -6,6 +6,7 @@ import { useTheme } from "@/components/ThemeContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ClientData, Product, SocialAccount, TeamMember, Competitor, CreativeAsset } from "@/lib/mockDb";
+import { sheetsErrorMessage } from "@/lib/googleSheets";
 import {
   Building2,
   Palette,
@@ -65,47 +66,57 @@ export default function ClientOnboard({ params }: { params: Promise<{ id: string
     endDate: ""
   });
   const [syncStatus, setSyncStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [syncError, setSyncError] = useState<string>("");
 
   const handleAddSheetProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!sheetProduct.name) return;
+    if (!sheetProduct.name.trim()) return;
+    if (syncStatus === "loading") return; // guard against double submit
 
     setSyncStatus("loading");
+    setSyncError("");
+
     try {
       const res = await fetch(`/api/clients/${id}/products`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sheetProduct)
       });
-      if (res.ok) {
-        const data = await res.json();
-        setProducts(prev => [...prev, data.product]);
-        
-        setSyncStatus("success");
-        confetti({
-          particleCount: 50,
-          spread: 40,
-          origin: { y: 0.8 }
-        });
-        
-        setSheetProduct({
-          name: "",
-          barcode: "",
-          unit: "",
-          price: "",
-          stock: "",
-          cost: "",
-          category: "",
-          startDate: "",
-          endDate: ""
-        });
-        
-        setTimeout(() => setSyncStatus("idle"), 4000);
-      } else {
+
+      const data = await res.json().catch(() => null);
+
+      // The row only exists if the server confirmed the sheet write. Anything
+      // else must not be shown as a saved product.
+      if (!res.ok || !data || !data.product) {
         setSyncStatus("error");
+        setSyncError(sheetsErrorMessage(data?.code || "SERVER_ERROR", language));
+        return;
       }
+
+      setProducts(prev => [...prev, data.product]);
+      setSyncStatus("success");
+      confetti({
+        particleCount: 50,
+        spread: 40,
+        origin: { y: 0.8 }
+      });
+
+      setSheetProduct({
+        name: "",
+        barcode: "",
+        unit: "",
+        price: "",
+        stock: "",
+        cost: "",
+        category: "",
+        startDate: "",
+        endDate: ""
+      });
+
+      setTimeout(() => setSyncStatus("idle"), 4000);
     } catch {
       setSyncStatus("error");
+      setSyncError(sheetsErrorMessage("UNREACHABLE", language));
     }
   };
 
@@ -131,14 +142,29 @@ export default function ClientOnboard({ params }: { params: Promise<{ id: string
         }
         const data: ClientData = await res.json();
         setClient(data);
-        
+
         // Sync lists
         setProducts(data.products || []);
         setSocials(data.socialAccounts || []);
         setTeams(data.teamMembers || []);
         setCompetitors(data.competitors || []);
-        
+
         setLoading(false);
+
+        // Products live in the Google Sheet, so read them from there rather
+        // than trusting the client record. Failure here is non-fatal: the rest
+        // of the onboarding still works.
+        try {
+          const prodRes = await fetch(`/api/clients/${id}/products`);
+          const prodData = await prodRes.json().catch(() => null);
+          if (prodRes.ok && prodData && Array.isArray(prodData.products)) {
+            setProducts(prodData.products);
+          } else if (prodData?.code) {
+            setSyncError(sheetsErrorMessage(prodData.code, language));
+          }
+        } catch {
+          /* keep whatever the client record had */
+        }
       } catch (err: any) {
         setError(err.message || "Failed to load onboarding dashboard.");
         setLoading(false);
@@ -1347,6 +1373,17 @@ export default function ClientOnboard({ params }: { params: Promise<{ id: string
                         </span>
                       )}
                     </div>
+
+                    {/* The actual reason the save failed, in plain language. */}
+                    {syncStatus === "error" && syncError && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                      >
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-px" />
+                        <span>{syncError}</span>
+                      </div>
+                    )}
                   </form>
 
                   {/* Synced List Log */}

@@ -7,6 +7,7 @@ import { ProductModal } from "@/components/modals/ProductModal";
 import { SocialModal } from "@/components/modals/SocialModal";
 import { TeamModal } from "@/components/modals/TeamModal";
 import { ClientData, Product, SocialAccount, TeamMember, CreativeAsset } from "@/lib/mockDb";
+import { sheetsErrorMessage } from "@/lib/googleSheets";
 import {
   ShoppingBag,
   Share2,
@@ -44,6 +45,7 @@ export default function Home() {
 
   // Edit item targets
   const [editProduct, setEditProduct] = useState<any>(null);
+  const [productError, setProductError] = useState<string>("");
   const [editSocial, setEditSocial] = useState<any>(null);
   const [editTeam, setEditTeam] = useState<any>(null);
 
@@ -207,41 +209,32 @@ export default function Home() {
       updatedProducts.push(mappedProduct);
     }
 
-    saveClientData({ products: updatedProducts });
+    // The sheet write happens server-side, where the Apps Script credentials
+    // live. Posting from the browser to client.sheetLink can never work: that
+    // is a Sheets *document* URL, not an endpoint, and no-cors hid the failure.
+    setProductError("");
 
-    // Sync to Google Sheets
-    if (client.sheetLink) {
-      try {
-        if (client.sheetLink.includes("script.google.com") || client.sheetLink.startsWith("http")) {
-          fetch(client.sheetLink, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              timestamp: new Date().toLocaleDateString("ar-EG") + " " + new Date().toLocaleTimeString("ar-EG"),
-              clientName: client.companyName,
-              name: mappedProduct.name,
-              barcode: mappedProduct.barcode || "",
-              unit: mappedProduct.unit || "قطعة",
-              price: mappedProduct.price || "0",
-              stock: mappedProduct.stock || "0",
-              cost: mappedProduct.cost || "0",
-              category: mappedProduct.category || "عام",
-            })
-          }).catch(e => console.log("Direct Google Apps Script sync issue:", e));
-        }
+    try {
+      const res = await fetch(`/api/clients/${client.id}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mappedProduct),
+      });
 
-        fetch(`/api/clients/${client.id}/products`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(mappedProduct)
-        }).catch(e => console.log("Backend products API sync issue:", e));
-      } catch (err) {
-        console.error("Sheets sync trigger failed:", err);
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.product) {
+        // Nothing was stored, so do not show the product as saved.
+        setProductError(sheetsErrorMessage(data?.code || "SERVER_ERROR", language));
+        return;
       }
-    }
 
-    setEditProduct(null);
+      saveClientData({ products: updatedProducts });
+      setEditProduct(null);
+      setIsProductOpen(false);
+    } catch {
+      setProductError(sheetsErrorMessage("UNREACHABLE", language));
+    }
   };
 
   const handleDeleteProduct = (prodId: string) => {
@@ -863,9 +856,11 @@ export default function Home() {
         onClose={() => {
           setIsProductOpen(false);
           setEditProduct(null);
+          setProductError("");
         }}
         onSave={handleSaveProduct}
         initialData={editProduct}
+        errorMessage={productError}
       />
 
       <SocialModal

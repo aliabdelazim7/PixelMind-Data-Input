@@ -20,12 +20,15 @@ interface ProductData {
 interface ProductModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: ProductData) => void;
+  onSave: (data: ProductData) => void | Promise<void>;
   initialData?: ProductData | null;
+  /** Plain-language reason the last save failed, shown inside the modal. */
+  errorMessage?: string;
 }
 
-export const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, initialData }) => {
+export const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, initialData, errorMessage }) => {
   const { language } = useLanguage();
+  const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<ProductData>({
     name: "",
     code: "",
@@ -69,11 +72,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onS
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name) return;
-    onSave(formData);
-    onClose();
+    if (!formData.name.trim() || saving) return;
+
+    // The parent closes the modal only once the save actually succeeded.
+    // Closing here would discard the user's input and hide any error.
+    setSaving(true);
+    try {
+      await onSave(formData);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const isRtl = language === "ar";
@@ -251,14 +261,25 @@ export const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onS
                 </select>
               </div>
 
+              {/* Why the last save failed, in plain language. */}
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+                >
+                  <Info className="h-4 w-4 shrink-0 mt-px" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
               {/* Save Button */}
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={!formData.name}
-                  className="w-full py-3 bg-[#14532d] hover:bg-[#166534] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
+                  disabled={!formData.name.trim() || saving}
+                  className="w-full py-3 bg-[#14532d] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
                 >
-                  <span>+ حفظ المنتج في قاعدة البيانات</span>
+                  <span>{saving ? "جاري الحفظ..." : "+ حفظ المنتج في قاعدة البيانات"}</span>
                 </button>
               </div>
             </form>
