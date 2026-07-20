@@ -59,11 +59,24 @@ export default function Home() {
         setLoading(false);
         return;
       }
+
+      // 1. Instant load from local storage cache
+      const cachedData = localStorage.getItem(`pixelmind_data_${storedId}`);
+      if (cachedData) {
+        try {
+          setClient(JSON.parse(cachedData));
+          setLoading(false);
+          return;
+        } catch (e) {}
+      }
+
+      // 2. Fetch from backend API as fallback
       try {
         const res = await fetch(`/api/clients/${storedId}`);
         if (res.ok) {
           const data = await res.json();
           setClient(data);
+          localStorage.setItem(`pixelmind_data_${storedId}`, JSON.stringify(data));
         } else {
           localStorage.removeItem("pixelmind_client_id");
         }
@@ -81,30 +94,54 @@ export default function Home() {
     if (!setupCompanyName || !setupSheetLink) return;
 
     setSetupSubmitting(true);
+    const newId = `client-${Date.now()}`;
+    const newClient: ClientData = {
+      id: newId,
+      userId: `user-${Date.now()}`,
+      email: `client-${Date.now()}@pixelmind.ai`,
+      companyName: setupCompanyName,
+      status: "ACTIVE",
+      progress: 0,
+      lastActivity: new Date().toISOString(),
+      lockedSections: [],
+      sheetLink: setupSheetLink,
+      products: [],
+      socialAccounts: [],
+      adAccounts: [],
+      creativeAssets: [],
+      teamMembers: [],
+      competitors: []
+    };
+
+    // Instant local state setup
+    localStorage.setItem("pixelmind_client_id", newId);
+    localStorage.setItem(`pixelmind_data_${newId}`, JSON.stringify(newClient));
+    setClient(newClient);
+
+    // Background server creation
     try {
-      const res = await fetch("/api/clients", {
+      await fetch("/api/clients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: setupCompanyName,
           companyName: setupCompanyName,
           sheetLink: setupSheetLink,
-          email: `client-${Date.now()}@pixelmind.ai`
+          email: newClient.email
         })
       });
-
-      if (res.ok) {
-        const newClient = await res.json();
-        localStorage.setItem("pixelmind_client_id", newClient.id);
-        setClient(newClient);
-      }
     } catch (err) {
-      console.error("Setup failed:", err);
+      console.error("Setup background post error:", err);
     } finally {
       setSetupSubmitting(false);
     }
   };
 
   const handleResetSession = () => {
+    const storedId = localStorage.getItem("pixelmind_client_id");
+    if (storedId) {
+      localStorage.removeItem(`pixelmind_data_${storedId}`);
+    }
     localStorage.removeItem("pixelmind_client_id");
     setClient(null);
     setSetupCompanyName("");
@@ -120,20 +157,25 @@ export default function Home() {
     }, 2500);
   };
 
-  // PUT updates to API
+  // PUT updates to API with Optimistic UI updates
   const saveClientData = async (updatedFields: Partial<ClientData>) => {
     if (!client) return;
+
+    // 1. Instant Optimistic React state update
+    const updatedClient = { ...client, ...updatedFields };
+    setClient(updatedClient);
+    triggerToast();
+
+    // 2. Instant LocalStorage cache write
+    localStorage.setItem(`pixelmind_data_${client.id}`, JSON.stringify(updatedClient));
+
+    // 3. Background server API call
     try {
-      const res = await fetch(`/api/clients/${client.id}`, {
+      await fetch(`/api/clients/${client.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedFields)
       });
-      if (res.ok) {
-        const data = await res.json();
-        setClient(data);
-        triggerToast();
-      }
     } catch (error) {
       console.error("Save error:", error);
     }
