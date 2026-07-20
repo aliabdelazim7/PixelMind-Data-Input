@@ -1,0 +1,301 @@
+{
+  "clients": [
+    {
+      "id": "client-ahmed",
+      "userId": "user-ahmed",
+      "email": "ahmed@albader.tech",
+      "companyName": "Al-Bader Tech",
+      "status": "ACTIVE",
+      "progress": 68,
+      "lastActivity": "2026-07-19T11:13:16.591Z",
+      "lockedSections": [
+        "Company Information"
+      ],
+      "companyInfo": {
+        "companyName": "Al-Bader Tech",
+        "businessType": "LLC",
+        "industry": "E-Commerce Logistics & SaaS",
+        "country": "Saudi Arabia",
+        "city": "Riyadh",
+        "website": "https://albader.tech",
+        "businessEmail": "info@albader.tech",
+        "phone": "+966 50 123 4567",
+        "vatNumber": "300123456700003",
+        "description": "Al-Bader Tech provides next-generation last-mile delivery SaaS systems and e-commerce supply chain management tools tailored for the Middle East market, focusing on ultra-fast checkout and courier routing algorithms."
+      },
+      "brandIdentity": {
+        "logoUrl": "/mock-assets/logo-bader.png",
+        "primaryColor": "#0F172A",
+        "secondaryColor": "#3B82F6",
+        "fonts": "Plus Jakarta Sans, Inter",
+        "brandGuidelinesUrl": "/mock-assets/bader_identity.pdf",
+        "mission": "To democratize next-day delivery logistics for medium retailers across the GCC.",
+        "vision": "To become the underlying technology layer for 50% of shipments in Saudi Arabia by 2030.",
+        "targetAudience": "B2B E-commerce merchants, retail business owners, D2C local brands.",
+        "brandPersonality": "Professional, dependable, high-tech, yet approachable and local.",
+        "usp": "Proprietary routing AI reducing last-mile costs by 22% compared to local competitors."
+      },
+      "products": [
+        {
+          "id": "prod-1",
+          "name": "BaderRoute Dispatcher",
+          "description": "Smart courier dispatcher application with automated routing and SMS alerts.",
+          "price": "$299/mo",
+          "category": "Logistics Software",
+          "images": [],
+          "landingPage": "https://albader.tech/route",
+          "notes": "Our primary software offering."
+        },
+        {
+          "id": "prod-2",
+          "name": "BaderCheckout Widget",
+          "description": "Plug-and-play checkout optimizer that increases conversion by 15%.",
+          "price": "$99/mo",
+          "category": "Conversion tools",
+          "images": [],
+          "landingPage": "https://albader.tech/checkout"
+        }
+      ],
+      "socialAccounts": [
+        {
+          "id": "soc-1",
+          "platform": "LinkedIn",
+          "url": "https://linkedin.com/company/albader-tech",
+          "username": "albader-tech",
+          "passwordEncrypted": "U2FsdGVkX19O5m6/hK02/Q==",
+          "notes": "Updated daily."
+        },
+        {
+          "id": "soc-2",
+          "platform": "Twitter / X",
+          "url": "https://x.com/albader_tech",
+          "username": "albader_tech",
+          "passwordEncrypted": "U2FsdGVkX18a6Xh2/L901/Z=="
+        }
+      ],
+      "adAccounts": [
+        {
+          "id": "ad-1",
+          "platform": "Meta Business",
+          "status": "CONNECTED",
+          "notes": "Access approved last week."
+        },
+        {
+          "id": "ad-2",
+          "platform": "Google Ads",
+          "status": "CONNECTED"
+        },
+        {
+          "id": "ad-3",
+          "platform": "TikTok Ads",
+          "status": "PENDING",
+          "notes": "Waiting for verification code."
+        },
+        {
+          "id": "ad-4",
+          "platform": "GA4",
+          "status": "NEED_ACCESS",
+          "notes": "Need admin role on analytics profile."
+        }
+      ],
+      "creativeAssets": [
+        {
+          "id": "file-1",
+          "name": "logo_primary_bader.svg",
+          "fileUrl": "/mock-assets/logo-bader.svg",
+          "fileSize": 12000,
+          "fileType": "image/svg+xml",
+          "folder": "Logo",
+          "createdAt": "2026-07-16T11:43:16.591Z"
+        },
+        {
+          "id": "file-2",
+          "name": "bader_guidelines.pdf",
+          "fileUrl": "/mock-assets/bader_identity.pdf",
+          "fileSize": 3450000,
+          "fileType": "application/pdf",
+          "folder": "Logo",
+          "createdAt": "2026-07-16T11:43:16.591Z"
+        },
+        {
+          "id": "file-3",
+          "name": "contract_agency_signed.pdf",
+          "fileUrl": "/mock-assets/contracts/agency.pdf",
+          "fileSize": 220000,
+          "fileType": "application/pdf",
+          "folder": "Contracts",
+          "createdAt": "2026-07-15T11:43:16.591Z"
+        }
+      ],
+      "teamMembers": [
+        {
+          "id": "team-1",
+          "name": "Ahmed Al-Bader",
+          "position": "CEO & Founder",
+          "email": "ahmed@albader.tech",
+          "phone": "+966 50 123 4567",
+          "whatsapp": "+966 50 123 4567",
+          "preferredContact": "WhatsApp"
+        },
+        {
+          "id": "team-2",
+          "name": "Layla Fahad",
+          "position": "Marketing Manager",
+          "email": "layla@albader.tech",
+          "phone": "+966 50 765 4321",
+          "preferredContact": "Email"
+        }
+      ],
+      "marketingGoal": {
+        "goals": [
+          "Increase Leads",
+          "Brand Awareness",
+          "Increase Sales"
+        ],
+        "monthlyBudget": "$8,000 - $12,000",
+        "targetCountries": [
+          "Saudi Arabia",
+          "United Arab Emirates",
+          "Kuwait"
+        ],
+        "languages": [
+          "Arabic",
+          "English"
+        ],
+        "kpis": "Cost per Lead (CPL) under $15, organic website traffic growth of 30% MoM.",
+        "expectedResults": "250 qualified demo requests per month via landing pages."
+      },
+      "competitors": [
+        {
+          "id": "comp-1",
+          "name": "LogiGCC Systems",
+          "website": "https://logigcc.example.com",
+          "strengths": "Large market share, existing enterprise integrations.",
+          "weaknesses": "Very legacy user interface, slow mobile app, complex pricing."
+        },
+        {
+          "id": "comp-2",
+          "name": "SariRoute",
+          "website": "https://sariroute.example.com",
+          "strengths": "Cheap pricing, good API documentation.",
+          "weaknesses": "Poor customer support, high downtime, lack of custom fields."
+        }
+      ],
+      "notes": "We really want to focus on LinkedIn and Meta Ads. TikTok is secondary but we want to try it."
+    },
+    {
+      "id": "client-sarah",
+      "userId": "user-sarah",
+      "email": "sarah@luxebeauty.com",
+      "companyName": "Luxe Beauty Co",
+      "status": "ACTIVE",
+      "progress": 100,
+      "lastActivity": "2026-07-19T06:43:16.591Z",
+      "lockedSections": [
+        "Company Information",
+        "Brand Identity",
+        "Products / Services",
+        "Social Media",
+        "Advertising Accounts",
+        "Creative Assets",
+        "Team Members",
+        "Marketing Goals",
+        "Competitors",
+        "Notes"
+      ],
+      "companyInfo": {
+        "companyName": "Luxe Beauty Co",
+        "businessType": "Sole Proprietorship",
+        "industry": "Cosmetics & Skincare",
+        "country": "United Arab Emirates",
+        "city": "Dubai",
+        "website": "https://luxebeauty.ae",
+        "businessEmail": "sarah@luxebeauty.com",
+        "phone": "+971 50 987 6543",
+        "vatNumber": "100234567800003",
+        "description": "Luxe Beauty designs, manufactures, and sells organic, cruelty-free cosmetics and premium skincare lines. All products are sourced locally in the UAE and sold via Shopify and physical pop-ups."
+      },
+      "brandIdentity": {
+        "logoUrl": "/mock-assets/luxe-logo.png",
+        "primaryColor": "#F472B6",
+        "secondaryColor": "#FDF2F8",
+        "fonts": "Playfair Display, Montserrat",
+        "mission": "To make high-end organic skincare accessible to everyone in the Middle East.",
+        "vision": "To lead the GCC clean-beauty transition.",
+        "targetAudience": "Women aged 18-45 interested in clean beauty, luxury wellness, and self-care.",
+        "brandPersonality": "Elegant, clean, luxurious, organic, compassionate.",
+        "usp": "100% organic, vegan, and certified halal ingredients, packaged in zero-plastic containers."
+      },
+      "products": [],
+      "socialAccounts": [],
+      "adAccounts": [],
+      "creativeAssets": [],
+      "teamMembers": [],
+      "competitors": [],
+      "notes": "Onboarding complete. Looking forward to our launch next week!"
+    },
+    {
+      "id": "client-omar",
+      "userId": "user-omar",
+      "email": "omar@freshcart.com",
+      "companyName": "Fresh Cart",
+      "status": "INVITED",
+      "progress": 12,
+      "lastActivity": "2026-07-17T11:43:16.591Z",
+      "lockedSections": [],
+      "companyInfo": {
+        "companyName": "Fresh Cart",
+        "businessType": "Partnership",
+        "industry": "Grocery Delivery",
+        "country": "Egypt",
+        "city": "Cairo",
+        "website": "https://freshcart.com.eg",
+        "businessEmail": "omar@freshcart.com",
+        "phone": "+20 100 123 4567",
+        "description": "Fresh Cart is a hyper-local grocery delivery platform delivering fresh organic vegetables and meat from local Egyptian farms to home kitchens in Cairo in under 45 minutes."
+      },
+      "products": [],
+      "socialAccounts": [],
+      "adAccounts": [],
+      "creativeAssets": [],
+      "teamMembers": [],
+      "competitors": []
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log-1",
+      "action": "Admin Created Client",
+      "details": "Created client Omar (Fresh Cart)",
+      "timestamp": "2026-07-17T11:43:16.591Z"
+    },
+    {
+      "id": "log-2",
+      "action": "Client Submitted Info",
+      "details": "Ahmed updated Company Information",
+      "timestamp": "2026-07-19T10:58:16.592Z"
+    },
+    {
+      "id": "log-3",
+      "action": "Client Uploaded File",
+      "details": "Ahmed uploaded bader_guidelines.pdf",
+      "timestamp": "2026-07-19T11:03:16.592Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "not-1",
+      "type": "INFO_SUBMITTED",
+      "message": "Ahmed (Al-Bader Tech) updated company details",
+      "isRead": false,
+      "createdAt": "2026-07-19T10:58:16.592Z"
+    },
+    {
+      "id": "not-2",
+      "type": "FILE_UPLOADED",
+      "message": "Ahmed (Al-Bader Tech) uploaded a brand identity file",
+      "isRead": false,
+      "createdAt": "2026-07-19T11:03:16.592Z"
+    }
+  ]
+}

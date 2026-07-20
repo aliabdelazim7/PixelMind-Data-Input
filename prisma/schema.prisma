@@ -1,0 +1,213 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum ClientStatus {
+  INVITED
+  ACTIVE
+  DEACTIVATED
+  ARCHIVED
+}
+
+enum ConnectionStatus {
+  CONNECTED
+  PENDING
+  NEED_ACCESS
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(CLIENT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  client       ClientProfile?
+  auditLogs    AuditLog[]
+}
+
+model ClientProfile {
+  id              String           @id @default(uuid())
+  userId          String           @unique
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName     String
+  status          ClientStatus     @default(INVITED)
+  progress        Int              @default(0) // Onboarding completion percentage (0 - 100)
+  lastActivity    DateTime         @default(now())
+  lockedSections  String[]         // List of section names that are locked by admin
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Wizard Data Sections
+  companyInfo     CompanyInfo?
+  brandIdentity   BrandIdentity?
+  products        Product[]
+  socialAccounts  SocialAccount[]
+  adAccounts      AdAccount[]
+  creativeAssets  CreativeAsset[]
+  teamMembers     TeamMember[]
+  marketingGoal   MarketingGoal?
+  competitors     Competitor[]
+  generalNotes    GeneralNotes?
+  notifications   Notification[]
+}
+
+model CompanyInfo {
+  id                String        @id @default(uuid())
+  clientProfileId   String        @unique
+  clientProfile     ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  companyName       String
+  businessType      String
+  industry          String
+  country           String
+  city              String
+  website           String
+  businessEmail     String
+  phone             String
+  vatNumber         String?
+  description       String
+  updatedAt         DateTime      @updatedAt
+}
+
+model BrandIdentity {
+  id                String        @id @default(uuid())
+  clientProfileId   String        @unique
+  clientProfile     ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  logoUrl           String?
+  primaryColor      String        @default("#000000")
+  secondaryColor    String        @default("#ffffff")
+  fonts             String?
+  brandGuidelinesUrl String?
+  mission           String?
+  vision            String?
+  targetAudience    String?
+  brandPersonality  String?
+  usp               String?
+  updatedAt         DateTime      @updatedAt
+}
+
+model Product {
+  id              String        @id @default(uuid())
+  clientProfileId String
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  name            String
+  description     String
+  price           String?
+  category        String?
+  images          String[]      // URLs
+  landingPage     String?
+  notes           String?
+  createdAt       DateTime      @default(now())
+}
+
+model SocialAccount {
+  id               String        @id @default(uuid())
+  clientProfileId  String
+  clientProfile    ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  platform         String        // e.g., Facebook, Instagram, TikTok, LinkedIn
+  url              String
+  username         String
+  passwordEncrypted String
+  notes            String?
+  createdAt        DateTime      @default(now())
+}
+
+model AdAccount {
+  id              String           @id @default(uuid())
+  clientProfileId String
+  clientProfile   ClientProfile    @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  platform        String           // e.g., Meta Business, Google Ads, GA4, TikTok Ads
+  status          ConnectionStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime         @default(now())
+}
+
+model CreativeAsset {
+  id              String        @id @default(uuid())
+  clientProfileId String
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  name            String
+  fileUrl         String
+  fileSize        Int
+  fileType        String
+  folder          String        // e.g., Logo, Videos, Contracts, Invoices, General
+  createdAt       DateTime      @default(now())
+}
+
+model TeamMember {
+  id               String        @id @default(uuid())
+  clientProfileId  String
+  clientProfile    ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  name             String
+  position         String
+  email            String
+  phone            String
+  whatsapp         String?
+  preferredContact String        @default("Email") // Email, Phone, WhatsApp
+  createdAt        DateTime      @default(now())
+}
+
+model MarketingGoal {
+  id              String        @id @default(uuid())
+  clientProfileId String        @unique
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  goals           String[]      // e.g., Increase Sales, Increase Leads, Brand Awareness
+  monthlyBudget   String
+  targetCountries String[]
+  languages       String[]
+  kpis            String
+  expectedResults String
+  customGoal      String?
+  updatedAt       DateTime      @updatedAt
+}
+
+model Competitor {
+  id              String        @id @default(uuid())
+  clientProfileId String
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  name            String
+  website         String?
+  instagram       String?
+  facebook        String?
+  strengths       String?
+  weaknesses      String?
+  createdAt       DateTime      @default(now())
+}
+
+model GeneralNotes {
+  id              String        @id @default(uuid())
+  clientProfileId String        @unique
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  notes           String
+  updatedAt       DateTime      @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String   // e.g., "Created Client", "Locked Brand Identity", "Uploaded Invoice"
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id              String        @id @default(uuid())
+  clientProfileId String
+  clientProfile   ClientProfile @relation(fields: [clientProfileId], references: [id], onDelete: Cascade)
+  type            String        // "INFO_SUBMITTED", "FILE_UPLOADED", "ONBOARDING_COMPLETED", "REMINDER"
+  message         String
+  isRead          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+}
